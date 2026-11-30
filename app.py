@@ -174,10 +174,8 @@ def find_project_readmes():
     )
 
 
-def show_model_demo(artifacts):
+def show_model_demo():
     """Collect one sample email and display the two independent predictions."""
-    phishing_model, authorship_model, feature_columns, feature_extractor = artifacts
-
     st.header("Try the research demo")
     st.write("Use fictional or approved sample text. The two results answer different questions.")
     st.warning(
@@ -199,6 +197,20 @@ def show_model_demo(artifacts):
         return
     if not subject.strip() and not body.strip():
         st.warning("Enter a subject or body first.")
+        return
+
+    # Load the models only after the user requests an analysis. This keeps the
+    # navigation, slide deck, and project overview responsive during startup.
+    try:
+        with st.spinner("Loading models and preparing the feature extractor…"):
+            (
+                phishing_model,
+                authorship_model,
+                feature_columns,
+                feature_extractor,
+            ) = load_artifacts()
+    except Exception as exc:
+        st.error(f"Could not load the models or feature extractor: {exc}")
         return
 
     phishing_text = f"{subject or ''} {extract_visible_text(body)}".strip()
@@ -371,13 +383,6 @@ st.link_button(
     "https://github.com/bhushannakhate/phishing-project",
 )
 
-# Load artifacts with a clear setup error instead of a confusing traceback.
-try:
-    ARTIFACTS = load_artifacts()
-except Exception as exc:
-    st.error(f"Could not load the models or feature extractor: {exc}")
-    st.stop()
-
 section = st.radio(
     "Choose a section",
     ["🧪 Try the models", "▶ Slides & documents", "ℹ️ Project overview"],
@@ -386,7 +391,7 @@ section = st.radio(
     key="main_section",
 )
 if section == "🧪 Try the models":
-    show_model_demo(ARTIFACTS)
+    show_model_demo()
 elif section == "▶ Slides & documents":
     show_research_library()
 else:
