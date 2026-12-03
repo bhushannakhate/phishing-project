@@ -91,7 +91,8 @@ The values below are the mean results from the five-fold evaluation described in
 
 ## Run the app locally
 
-The repository uses `uv` to manage Python dependencies.
+The repository uses `uv` to manage Python dependencies. `uv sync` installs the
+spaCy English model used by the authorship demo.
 
 ```bash
 uv sync
@@ -100,7 +101,7 @@ uv run streamlit run app.py
 
 Open the local URL printed in the terminal. The app expects both saved model files under `models/`, the feature extractor under `phishing_detector/`, and project documents under `docs/`.
 
-If the Dataset 2 feature extractor reports that its spaCy language model is missing, follow the setup instructions in the feature-extraction code and project environment before running the authorship demo.
+If the Dataset 2 feature extractor reports that its spaCy language model is missing, run `uv sync` again before running the authorship demo.
 
 ## Data and privacy
 
